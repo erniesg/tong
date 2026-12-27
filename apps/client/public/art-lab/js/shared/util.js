@@ -170,7 +170,7 @@ export function makeFramer(camera, controls, frames) {
       goal = { target: new THREE.Vector3(...f.target), dist: f.dist };
     },
     zoom(sign) {
-      const cur = camera.position.distanceTo(controls.target);
+      const cur = goal ? goal.dist : camera.position.distanceTo(controls.target); // repeated presses add up
       const next = clamp(cur * (sign > 0 ? 0.8 : 1.25), controls.minDistance, controls.maxDistance);
       goal = { target: (goal ? goal.target : controls.target).clone(), dist: next };
     },

@@ -723,7 +723,7 @@ export function buildStudio(scene, look) {
 
   const haeun = buildCharacter(look);
   haeun.setPose('dance');
-  add(set, haeun.group, -0.5, 0, -1.0, 0.75);
+  add(set, haeun.group, -1.15, 0, -0.65, 0.9);
 
   return {
     tick(t) {
