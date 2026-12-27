@@ -231,14 +231,14 @@ function setView(kind, { canvas, look, width, height }) {
   const street = kind === 'street';
   const st = makeStage(canvas, width, height, street
     ? {
-      camera: [-1.9, 1.38, 6.3], fov: 34, caption: '홍대 · 밤 11시',
-      env: { light: [-0.4, 0.8, 0.5], lit: [0.6, 0.58, 0.9], shade: [0.3, 0.27, 0.56], rimDir: [0.6, 0.3, -0.7], rimCol: 0x8fe9ff, ink: 0x170f2b, pointPos: [0.3, 1.75, -0.2], pointCol: [1.5, 1.12, 0.8], pointRange: 3.1, pointMix: 1 },
-      orbit: { target: new THREE.Vector3(0.45, 1.12, -0.3), minDist: 2.5, maxDist: 9.5, minPolar: 1.1, maxPolar: 1.62, minAzimuth: -1.15, maxAzimuth: 0.7 },
+      camera: [-2.1, 1.22, 5.6], fov: 34, caption: '홍대 · 밤 11시',
+      env: { light: [-0.4, 0.8, 0.5], lit: [0.6, 0.58, 0.9], shade: [0.3, 0.27, 0.56], rimDir: [0.6, 0.3, -0.7], rimCol: 0x8fe9ff, ink: 0x170f2b, pointPos: [0.5, 1.7, 0.85], pointCol: [1.5, 1.12, 0.8], pointRange: 3.7, pointMix: 1 },
+      orbit: { target: new THREE.Vector3(0.6, 1.17, -0.3), minDist: 2.5, maxDist: 9.5, minPolar: 1.1, maxPolar: 1.62, minAzimuth: -1.15, maxAzimuth: 0.7 },
     }
     : {
-      camera: [1.9, 1.35, 4.9], fov: 40, caption: '온새 연습실 · 오후 4시',
+      camera: [1.6, 1.35, 4.0], fov: 40, caption: '온새 연습실 · 오후 4시',
       env: { light: [-0.62, 0.6, 0.5], lit: [1.04, 1.0, 0.94], shade: [0.72, 0.68, 0.9], rimDir: [-0.8, 0.3, -0.4], rimCol: 0xfff4d8, ink: 0x3a2a4a },
-      orbit: { target: new THREE.Vector3(-0.2, 1.1, -1.0), minDist: 2.2, maxDist: 6.6, minPolar: 1.15, maxPolar: 1.62, minAzimuth: -0.2, maxAzimuth: 1.0 },
+      orbit: { target: new THREE.Vector3(-0.6, 1.1, -1.0), minDist: 2.2, maxDist: 6.0, minPolar: 1.15, maxPolar: 1.62, minAzimuth: -0.2, maxAzimuth: 1.0 },
     });
   const set = street ? buildStreet(st, look, PAL) : buildStudio(st, look, PAL);
   return {
@@ -303,6 +303,16 @@ export default {
       :root[data-style="webtoon"] .cr-foot { border-top: 3px solid #221a2e; background: #fff6d8; }
       :root[data-style="webtoon"] .cr-btn:active, :root[data-style="webtoon"] .cr-chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #221a2e; }
       :root[data-style="webtoon"] .cr-range input { accent-color: #ff4f7b; }
+      @media (max-width: 860px), (max-height: 720px) {
+        :root[data-style="webtoon"] .side.creator { border-left: 0; border-top: 3px solid #221a2e; }
+        :root[data-style="webtoon"] .cr-head { padding-top: 8px; padding-bottom: 6px; }
+        :root[data-style="webtoon"] .cr-title { display: none; }
+        :root[data-style="webtoon"] .cr-tabs { padding-top: 0; gap: 6px; }
+        :root[data-style="webtoon"] .cr-tab { padding-top: 4px; padding-bottom: 4px; }
+        :root[data-style="webtoon"] .cr-tab .ko { font-size: 15px; }
+        :root[data-style="webtoon"] .cr-rows { margin: 0 10px 8px; padding: 2px 12px 6px; box-shadow: 3px 3px 0 #221a2e; }
+        :root[data-style="webtoon"] .cr-foot { padding-top: 6px; padding-bottom: 6px; }
+      }
     `,
   },
   createView(kind, ctx) {

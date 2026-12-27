@@ -95,7 +95,7 @@ function buildHair(K, look, pal, hatOn) {
     const half = 60;
     const hem = (yaw) => {
       const t = Math.abs(yaw) / half;
-      const base = 10.5 - 30 * t * t * t + 1.4 * Math.sin(yaw * 0.31 + 1);
+      const base = 7.5 - 27 * t * t * t + 1.4 * Math.sin(yaw * 0.31 + 1);
       const ph = ((yaw + 67) % 15) / 15;
       const slit = Math.max(0, 1 - Math.abs(ph - 0.5) / 0.085);
       return base + 13 * slit * (1 - t * 0.5);
@@ -123,13 +123,6 @@ function buildHair(K, look, pal, hatOn) {
       if (s === 1 && tuck) continue;
       add(strand([[s * 0.084, 0.012, 0.036], [s * 0.089, -0.04, 0.04], [s * 0.086, -0.09, 0.042], [s * 0.078, -0.128, 0.04]], (v) => [lerp(0.011, 0.002, v), 0.005], [s, 0, 0.4]));
     }
-  }
-
-  // Hair swept over the temple and behind the ear on the earring side
-  if (tuck && look.hair !== 'buns' && look.hair !== 'ponytail') {
-    add(strand([[0.066, 0.05, 0.062], [0.086, 0.022, 0.03], [0.0925, 0.0, -0.012], [0.09, -0.03, -0.05]], (v) => [lerp(0.016, 0.02, v), 0.0055], [1, 0, 0.2]), plain, 0.7);
-  } else if (tuck) {
-    add(strand([[0.066, 0.05, 0.062], [0.086, 0.03, 0.03], [0.092, 0.03, -0.012], [0.086, 0.04, -0.05]], (v) => [lerp(0.014, 0.012, v), 0.005], [1, 0, 0.2]), plain, 0.7);
   }
 
   // Back and sides
@@ -286,9 +279,9 @@ function buildHead(K, look, pal) {
   head.add(K.mesh(headGeo(), skinMat, { ink: 0.7 }));
   head.userData.faceMat = skinMat;
   const flatSkin = K.toon(skinHex, { edge: -1, tone: 0, rim: 0 });
-  const nose = K.mesh(ellipsoid(0.0052, 0.0075, 0.0105), flatSkin, { ink: 0 });
+  const nose = K.mesh(ellipsoid(0.0048, 0.007, 0.009), flatSkin, { ink: 0 });
   nose.rotation.x = 0.45;
-  nose.position.set(0, -0.046, 0.0925);
+  nose.position.set(0, -0.046, 0.0885);
   head.add(nose);
   for (const s of [-1, 1]) {
     head.add(K.mesh(ellipsoid(0.009, 0.019, 0.013, s * 0.082, -0.026, -0.006), K.toon(skinHex, { edge: -0.22, tone: 0 }), { ink: 0.5 }));

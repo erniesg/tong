@@ -53,6 +53,14 @@ function farCity(scene, o = {}) {
     g.add(mesh(jitter(new THREE.ConeGeometry(20 + r() * 16, 6 + r() * 7, 7, 1), 3, i), flat(shade(hillCol, 0.92 + r() * 0.2)), x, 2.2, z));
   }
   // skyline
+  if (o.city === false) {
+    g.traverse((m) => {
+      m.castShadow = false;
+      m.receiveShadow = false;
+    });
+    scene.add(g);
+    return g;
+  }
   const lit = new THREE.MeshBasicMaterial({ color: o.window ?? 0xffd39a, toneMapped: false });
   for (let i = 0; i < 34; i++) {
     const ang = dir + (i / 33 - 0.5) * 2.6;
@@ -121,7 +129,7 @@ export function buildKnoll(scene) {
   const sunDir = new THREE.Vector3(-0.72, 0.26, 0.64).normalize();
   scene.add(skyDome({ top: '#6f6cab', mid: '#f1a48e', low: '#ffd7a4', sun: sunDir.toArray(), glow: 0.75, midAt: 0.2 }));
   scene.fog = new THREE.Fog('#eaa893', 16, 95);
-  sunRig(scene, { from: sunDir.clone().multiplyScalar(24).toArray(), sun: 2.9, sunCol: 0xffd3ab, sky: 0xc9c4f6, ground: 0xb58a86, ambient: 1.25, extent: 5, soft: 6 });
+  sunRig(scene, { from: sunDir.clone().multiplyScalar(24).toArray(), sun: 2.9, sunCol: 0xffd3ab, sky: 0xc9c4f6, ground: 0xdba690, ambient: 1.25, extent: 5, soft: 6 });
   const fill = new THREE.DirectionalLight(0xffe6d6, 0.7);
   fill.position.set(2.5, 2.2, 5);
   scene.add(fill);
@@ -139,7 +147,7 @@ export function buildKnoll(scene) {
     const y = -0.012 * rr * rr - (j > 1 ? 0.12 * Math.abs(Math.sin(i * 1.7 + j * 2.1)) : 0);
     return [rr * Math.sin(a), y, rr * Math.cos(a)];
   }, { closed: true });
-  const near = new THREE.Color('#9fb79c');
+  const near = new THREE.Color('#a9c2a2');
   const far = new THREE.Color('#8a6f8e');
   tint(hill, (x, y, z) => near.clone().lerp(far, Math.min(1, Math.hypot(x, z) / 11)));
   const ground = mesh(hill, flat(0xffffff, { vc: true }));
@@ -166,7 +174,7 @@ export function buildKnoll(scene) {
   }
   add(g, tree(3.1, 0xe8907c, 2), 3.4, -0.2, -3.4, 0.4);
   add(g, tree(2.2, 0xefb48a, 6), -3.6, -0.3, -2.6, 1.2);
-  farCity(scene, { dir: -0.5, dist: 70, hill: 0x8b6a94, city: 0x9a7a9a, windows: false, cityY: -5, cityDist: 46, cityH: 0.6 });
+  farCity(scene, { dir: -0.5, dist: 70, hill: 0x8b6a94, city: false, hillH: 13 });
   const flap = birds(scene, 5);
   return { tick: (t) => flap(t) };
 }
@@ -428,9 +436,9 @@ export function buildStreet(scene, look) {
   const vendor = buildCharacter({ skin: 2, hair: 'buns', bangs: 'curtain', hairColor: 1, eyeShape: 'droopy', eyeSize: 0.95, eyelid: 'mono', eyeColor: 2, liner: false, mouth: 'smile', blush: true, top: 'cardigan', topColor: 2, bottom: 'wide', bottomColor: 1, shoes: 'sneakers', shoeColor: 0, glasses: 'round', hat: 'none', earring: 'none', necklace: false });
   vendor.arms[0].rotation.set(-0.7, 0, -0.15);
   vendor.elbows[0].rotation.set(-0.8, 0, 0);
-  add(set, vendor.group, TX + 0.55, 0, CZ - 0.62, -0.3);
+  add(set, vendor.group, TX - 0.25, 0, CZ - 0.62, 0.15);
   vendor.group.scale.setScalar(0.94);
-  add(set, mesh(box(0.3, 0.42, 0.02), flat(0x5f9ea0)), TX + 0.5, 0.86, CZ - 0.5, -0.3);
+  add(set, mesh(box(0.3, 0.42, 0.02), flat(0x5f9ea0)), TX - 0.232, 0.86, CZ - 0.5, 0.15);
 
   // Bulbs along the eave, on to the pole
   const wireM = flat(0x3c3450);
@@ -493,6 +501,13 @@ export function buildStreet(scene, look) {
   lampL.position.set(-2.1, 3.9, -1.7);
   set.add(lampL);
 
+  const lamp2 = new THREE.Mesh(box(0.34, 0.08, 0.16), glow(0xffe6bf, 2.2));
+  add(set, mesh(box(0.8, 0.05, 0.05), flat(0x5a4f6e)), 5.55, 5.3, -3.75, 0.9);
+  add(set, lamp2, 5.3, 5.26, -3.45, 0.9);
+  const lampL2 = new THREE.PointLight(0xffd2a0, 12, 11, 1.7);
+  lampL2.position.set(5.2, 4.9, -3.2);
+  set.add(lampL2);
+
   // Street dressing
   const vm = new THREE.Group();
   vm.add(mesh(box(0.8, 1.5, 0.6), flat(0x6f9a9c), 0, 0.75, 0));
@@ -521,7 +536,7 @@ export function buildStreet(scene, look) {
   leg.position.set(0, 0.45, -0.1);
   leg.rotation.x = 0.22;
   board.add(face, txt, leg);
-  add(set, board, -1.95, 0, 0.9, -0.35);
+  add(set, board, -2.45, 0, 0.72, -0.5);
   add(set, mesh(box(0.55, 0.3, 0.4), flat(0xe8c66a)), 2.95, 0.15, 0.85, -0.3);
   add(set, mesh(box(0.5, 0.28, 0.38), flat(0xe2634c)), 2.92, 0.44, 0.83, 0.1);
   add(set, cat(), 2.92, 0.58, 0.83, -2.2);
@@ -536,9 +551,9 @@ export function buildStreet(scene, look) {
   // first stars
   const sv = [];
   const sr = rng(8);
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 150; i++) {
     const az = sr() * TAU;
-    const el = 0.3 + sr() * 1.1;
+    const el = 0.16 + sr() * sr() * 1.2;
     sv.push(Math.cos(el) * Math.sin(az) * 200, Math.sin(el) * 200, Math.cos(el) * Math.cos(az) * 200);
   }
   const sg = new THREE.BufferGeometry();
@@ -670,12 +685,12 @@ export function buildStudio(scene, look) {
   const logoTex = textTex('ONSAE  온새', { font: '400 96px "Do Hyeon"', color: '#5e4c68', pad: 10 });
   add(set, sign(logoTex, 0.3), MX, 2.82, -3.19);
   const posterTex = textTex('월말평가\nD-12', { font: '400 76px "Do Hyeon"', color: '#fff3e6', bg: '#e2634c', pad: 30, lineHeight: 1.25 });
-  add(set, sign(posterTex, 0.82), 2.85, 1.55, -3.19);
+  add(set, sign(posterTex, 0.8), MX - MW / 2 + 0.62, 1.62, -3.165);
   const clock = new THREE.Group();
   clock.add(mesh(prism(0.2, 0.2, 0.04, 10).rotateX(Math.PI / 2), flat(0xf5eee3)));
   clock.add(mesh(box(0.014, 0.12, 0.01), trim, 0, 0.05, 0.03));
   clock.add(mesh(box(0.012, 0.15, 0.01), flat(0xe2634c), 0.05, 0.03, 0.032).rotateZ(-1.1));
-  add(set, clock, 2.85, 2.55, -3.17);
+  add(set, clock, 2.85, 2.2, -3.17);
 
   // Speakers, bench, plant, ring light
   for (const [x, z, ry] of [[2.75, -2.75, -0.25], [-3.05, -2.8, 0.5]]) {
@@ -708,7 +723,7 @@ export function buildStudio(scene, look) {
 
   const haeun = buildCharacter(look);
   haeun.setPose('dance');
-  add(set, haeun.group, -0.85, 0, -1.3, 0.62);
+  add(set, haeun.group, -0.5, 0, -1.0, 0.75);
 
   return {
     tick(t) {

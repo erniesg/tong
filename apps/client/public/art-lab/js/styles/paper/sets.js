@@ -586,8 +586,8 @@ export function buildStudio(scene, look, PAL) {
   set.add(wing);
   // light falling through the window, as pale cut shapes on the floor
   for (const [a, b] of [[0, 0.52], [0.6, 1.12]]) for (const [c, d] of [[0, 0.62], [0.7, 1.32]]) {
-    const q = (u, v) => [-2.0 + u * 1.0 + v * 0.8, -(-1.3 + u * 0.1 + v * 0.66)];
-    const s = cut(P([q(a, c), q(b, c), q(b, d), q(a, d)]), '#fff2b8', { opacity: 0.62, t: 0.002 });
+    const q = (u, v) => [-1.75 + u * 1.0 + v * 0.85, -(-0.8 + u * 0.12 + v * 0.7)];
+    const s = cut(P([q(a, c), q(b, c), q(b, d), q(a, d)]), '#fff0ae', { opacity: 0.78, t: 0.002 });
     s.rotation.x = -Math.PI / 2;
     s.position.y = 0.002;
     set.add(s);
@@ -607,7 +607,7 @@ export function buildStudio(scene, look, PAL) {
   speaker(2.15, -1.35);
   // notes on wires above the right speaker
   const notes = [];
-  [[1.98, 1.5, '#d9582f'], [2.3, 1.78, '#34508f'], [1.72, 1.9, '#d6a544']].forEach(([x, y, c], i) => {
+  [[1.78, 1.5, '#d9582f'], [2.04, 1.8, '#34508f'], [1.52, 1.92, '#d6a544']].forEach(([x, y, c], i) => {
     const g = new THREE.Group();
     g.add(cut(ellipse(0.06, 0.045, 0, 0, 18), c, { rz: -0.4 }));
     g.add(cut(rrect(0.014, 0.22, 0.004, 0.052, 0.1), c));
@@ -649,8 +649,8 @@ export function buildStudio(scene, look, PAL) {
   tab(-0.25, -0.1, 0.36);
 
   // ring light and phone on a tripod: she films her practice
-  const rx = -2.2;
-  const rz = 0.95;
+  const rx = -1.72;
+  const rz = 1.15;
   for (const s of [-1, 0, 1]) up(cut(sliver([[rx, 0.95], [rx + s * 0.34, 0]], 0.03), char, { t: 0.006 }), rz - 0.004 + Math.abs(s) * 0.004);
   up(cut(rrect(0.035, 0.75, 0.01, rx, 1.3), char, { t: 0.006 }), rz);
   up(cut(ringShape(0.34, 0.25, rx, 1.95), '#fffdf2', { emissive: '#fff1cf', emissiveIntensity: 0.75, cast: true }), rz + 0.01);

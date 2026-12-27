@@ -187,8 +187,9 @@ function characterView(kind, { canvas, look, width, height }) {
   } else {
     // the sheet the doll was punched from
     const tex = textTex('종이 인형 · 오려서 입히세요', { font: '400 44px "Nanum Pen Script"', color: '#8a6a48', pad: 8 });
-    const t = printed(tex, 0.16);
-    t.position.set(0, 2.32, 0.012);
+    const t = printed(tex, 0.15);
+    t.position.set(-1.5, 1.72, 0.012);
+    t.rotation.z = 0.07;
     back.add(t);
   }
   scene.add(back);

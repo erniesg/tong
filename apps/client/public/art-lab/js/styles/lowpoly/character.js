@@ -101,14 +101,14 @@ function buildFace(look, headMesh, skinHex) {
     const P = sh.pts.map(([x, y]) => [side * x * w, y * h]);
     if (side < 0) P.reverse();
     const eye = new THREE.Group();
-    const base = facet(P, side * EX, EY, ink, 0.004, { rough: 0.5 });
+    const base = facet(P, side * EX, EY, ink, 0.004, { basic: true });
     eye.position.copy(base.position);
     base.position.set(0, 0, 0);
     eye.add(base);
     // iris: a lighter gem inside the dark shape, and one glint
-    const ir = Math.min(w, h) * 0.6;
+    const ir = Math.min(w, h) * 0.52;
     const iris = ring(6, 30).map((a) => [Math.sin(a) * ir, Math.cos(a) * ir + h * 0.02]);
-    const im = facet(iris, side * EX, EY, mix(C(look, 'eyeColor'), 0xffe9d0, 0.18), 0.0065, { rough: 0.4 });
+    const im = facet(iris, side * EX, EY, mix(C(look, 'eyeColor'), 0xffe9d0, 0.08), 0.0065, { basic: true });
     im.position.sub(eye.position);
     eye.add(im);
     const gl = facet([[-ir * 0.75, ir * 0.25], [-ir * 0.2, ir * 0.85], [-ir * 0.05, ir * 0.3]], side * EX, EY, 0xfff4e6, 0.009, { basic: true });
@@ -127,11 +127,11 @@ function buildFace(look, headMesh, skinHex) {
       return poly;
     };
     if (look.liner) {
-      g.add(facet(band(-0.06, 0.3), side * EX, EY, ink, 0.0052));
+      g.add(facet(band(-0.06, 0.3), side * EX, EY, ink, 0.0052, { basic: true }));
       const o = top[top.length - 1];
       const flick = [[o[0] * w * 0.72, (o[1] - 0.12) * h], [o[0] * w + 0.024 * s, o[1] * h + 0.02 * s], [o[0] * w * 0.9, (o[1] + 0.3) * h]].map(([x, y]) => [side * x, y]);
       if (side > 0) flick.reverse();
-      g.add(facet(flick, side * EX, EY, ink, 0.0056));
+      g.add(facet(flick, side * EX, EY, ink, 0.0056, { basic: true }));
     } else {
       g.add(facet(band(-0.04, 0.14), side * EX, EY, mix(ink, skinHex, 0.25), 0.0052));
     }
@@ -150,9 +150,9 @@ function buildFace(look, headMesh, skinHex) {
     }
   }
   g.add(facet([[-0.008, 0.004], [0.008, 0.004], [0, -0.01]], 0, -0.064, shade(skinHex, 0.9), 0.003));
-  const lip = 0xc97068;
+  const lip = 0xc8746c;
   const my = -0.112;
-  if (look.mouth === 'smile') g.add(facet([[-0.03, 0.008], [-0.012, -0.002], [0.012, -0.002], [0.03, 0.008], [0.014, -0.014], [-0.014, -0.014]], 0, my, lip, 0.004));
+  if (look.mouth === 'smile') g.add(facet([[-0.028, 0.006], [-0.012, 0.0], [0.012, 0.0], [0.028, 0.006], [0.013, -0.009], [-0.013, -0.009]], 0, my, lip, 0.004));
   else if (look.mouth === 'pout') g.add(facet([[-0.016, 0], [-0.006, 0.01], [0.006, 0.01], [0.016, 0], [0.008, -0.012], [-0.008, -0.012]], 0, my, lip, 0.004));
   else g.add(facet([[-0.024, 0.003], [0, 0.007], [0.024, 0.003], [0.014, -0.007], [-0.014, -0.007]], 0, my, lip, 0.004));
   g.traverse((o) => (o.castShadow = false));
@@ -257,7 +257,7 @@ function buildHair(look, hatOn) {
     } else if (look.hair === 'short') {
       if (!hatOn) {
         for (const [x, y, z, rz, rx] of [[-0.07, 0.2, 0.07, 0.5, 0.5], [0.05, 0.215, 0.02, -0.4, 0.2], [0.11, 0.17, 0.06, -0.9, 0.4], [-0.02, 0.215, -0.07, 0.1, -0.5]]) {
-          const t = mesh(new THREE.ConeGeometry(0.05, 0.1, 4), mat, x, y, z);
+          const t = mesh(new THREE.ConeGeometry(0.055, 0.075, 4), mat, x, y - 0.012, z);
           t.rotation.set(rx, 0.6, rz);
           g.add(t);
         }
@@ -279,34 +279,42 @@ function buildHat(look) {
   const g = new THREE.Group();
   const hex = PAL.top[(look.topColor + 2) % PAL.top.length];
   const mat = flat(hex);
-  const AC = [-35, 0, 35, 80, 130, 180, 230, 280].map(rad);
+  const AC = [-35, 0, 35, 58, 80, 130, 180, 230, 280, 302].map(rad);
+  // A crown ring: the head's outline at height yRef, shrunk by k, lifted to y.
+  const crown = (y, yRef, a, k, pad) => {
+    const p = headPt(yRef, a, 1.17, pad);
+    return [p[0] * k, y, p[2] * k];
+  };
   if (look.hat === 'cap') {
     const bottom = (a) => (deg(a) < 40 ? 0.112 : deg(a) < 100 ? 0.07 : 0.03);
-    const dome = grid(4, AC, (j, a) => {
-      if (j === 0) return [0, 0.245, -0.01];
-      const y = 0.207 - [0, 0.36, 0.7, 1][j] * (0.207 - bottom(a));
-      return headPt(y, a, 1.17, 0.014);
+    const dome = grid(5, AC, (j, a) => {
+      if (j === 0) return [0, 0.256, -0.012];
+      if (j === 1) return crown(0.243, 0.12, a, 0.42, 0.02);
+      if (j === 2) return crown(0.2, 0.12, a, 0.84, 0.02);
+      const lo = bottom(a);
+      return headPt(j === 3 ? Math.max(0.126, lo + 0.02) : lo, a, 1.17, 0.02);
     }, { closed: true });
     g.add(mesh(dome, mat));
-    const AB = [-52, -26, 0, 26, 52].map(rad);
+    const AB = [-42, -21, 0, 21, 42].map(rad);
     const brim = grid(2, AB, (j, a) => {
-      const p = headPt(0.11, a, 1.17, 0.012 + j * 0.13);
-      return [p[0] * (j ? 0.86 : 1), p[1] - j * 0.022, p[2]];
-    }, {});
-    g.add(mesh(brim, flat(shade(hex, 0.8))));
-    g.add(mesh(ico(0.018, 0), mat, 0, 0.25, -0.01));
+      const p = headPt(0.112, a, 1.17, 0.016 + j * 0.115);
+      return [p[0] * (j ? 0.66 : 1), p[1] - j * 0.022, p[2]];
+    }, { thick: 0.012 });
+    g.add(mesh(brim, flat(shade(hex, 0.78))));
+    g.add(mesh(ico(0.015, 0), flat(shade(hex, 0.78)), 0, 0.258, -0.012));
   } else {
     const bottom = (a) => (deg(a) < 40 ? 0.095 : deg(a) < 100 ? 0.045 : -0.005);
-    const dome = grid(4, AC, (j, a) => {
-      if (j === 0) return [0, 0.292, -0.03];
-      const y = 0.215 - [0, 0.3, 0.66, 1][j] * (0.215 - bottom(a));
-      const p = headPt(Math.min(y, 0.2), a, 1.17, 0.016);
-      return j === 1 ? [p[0] * 1.25, y + 0.04, p[2] * 1.25] : [p[0], y, p[2]];
+    const dome = grid(5, AC, (j, a) => {
+      if (j === 0) return [0, 0.282, -0.03];
+      if (j === 1) return crown(0.268, 0.12, a, 0.4, 0.022).map((v, i) => (i === 2 ? v - 0.022 : v));
+      if (j === 2) return crown(0.215, 0.12, a, 0.84, 0.022).map((v, i) => (i === 2 ? v - 0.012 : v));
+      const lo = bottom(a);
+      return headPt(j === 3 ? Math.max(0.13, lo + 0.03) : lo, a, 1.17, 0.022);
     }, { closed: true });
     g.add(mesh(dome, mat));
     const cuff = grid(2, AC, (j, a) => headPt(bottom(a) + j * 0.06, a, 1.2, 0.022), { closed: true, thick: 0.02 });
     g.add(mesh(cuff, flat(shade(hex, 0.86))));
-    g.add(mesh(ico(0.042, 0, 0.01, 5), flat(0xf5eee3), 0, 0.31, -0.03));
+    g.add(mesh(ico(0.04, 0, 0.01, 5), flat(0xf5eee3), 0, 0.306, -0.03));
   }
   return g;
 }
@@ -315,7 +323,7 @@ function buildGlasses(look, zAt) {
   if (look.glasses === 'none') return null;
   const g = new THREE.Group();
   const frame = flat(0x3a3040, { rough: 0.5 });
-  const lens = new THREE.MeshBasicMaterial({ color: 0xeaf4ff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  const lens = new THREE.MeshBasicMaterial({ color: 0xeaf4ff, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide });
   const cx = 0.062;
   const cy = -0.014;
   const R = 0.04;
@@ -387,7 +395,7 @@ function buildHead(look) {
 // ── Body ────────────────────────────────────────────────────
 const T8 = ring(8, 22.5);
 const loft = (rows, pad = 0, o = {}) => grid(rows.length, o.angles || T8, (j, a) => [(rows[j][1] + pad) * Math.sin(a), rows[j][0], (rows[j][2] + pad) * Math.cos(a)], { closed: !o.angles, capStart: o.capStart, capEnd: o.capEnd ?? true, thick: o.thick });
-const SKIN_TORSO = [[0.9, 0.15, 0.1], [1.0, 0.118, 0.082], [1.13, 0.154, 0.106], [1.235, 0.17, 0.092], [1.272, 0.068, 0.058]];
+const SKIN_TORSO = [[0.93, 0.124, 0.086], [1.0, 0.118, 0.082], [1.13, 0.154, 0.106], [1.235, 0.17, 0.092], [1.272, 0.068, 0.058]];
 
 function buildBody(look) {
   const skinHex = C(look, 'skin');
@@ -498,13 +506,13 @@ function buildBody(look) {
   const skirt = look.bottom === 'skirt';
   if (skirt) {
     const A12 = ring(12, 15);
-    const rows = [[0.96, 0.127, 0.09], [0.87, 0.186, 0.142], [0.63, 0.262, 0.205]];
+    const rows = [[0.93, 0.126, 0.088], [0.86, 0.15, 0.1], [0.63, 0.262, 0.205]];
     const sk = grid(3, A12, (j, a, i) => {
       const k = j > 0 && i % 2 ? 0.9 : 1;
       return [rows[j][1] * k * Math.sin(a), rows[j][0], rows[j][2] * k * Math.cos(a)];
     }, { closed: true });
     lower.add(mesh(sk, bm));
-    lower.add(mesh(loft([[0.78, 0.14, 0.095], [0.86, 0.156, 0.104], [0.955, 0.124, 0.087]], 0, { capStart: true }), flat(shade(botHex, 0.72))));
+    lower.add(mesh(loft([[0.78, 0.14, 0.095], [0.85, 0.144, 0.096], [0.922, 0.12, 0.083]], 0, { capStart: true }), flat(shade(botHex, 0.72))));
   } else {
     lower.add(mesh(loft([[0.775, 0.146, 0.1], [0.86, 0.164, 0.11], [0.96, 0.129, 0.091]], 0, { capStart: true }), bm));
     lower.add(mesh(ico(0.008, 0), sv, 0, 0.94, 0.094));
@@ -516,14 +524,14 @@ function buildBody(look) {
     const knee = new THREE.Group();
     knee.position.y = -0.38;
     if (skirt) {
-      leg.add(mesh(prism([0.07, 0.074], [0.052, 0.054], 0.385, 6), skin));
+      leg.add(mesh(prism([0.07, 0.074], [0.054, 0.056], 0.395, 6), skin));
       knee.add(mesh(prism([0.052, 0.054], [0.038, 0.04], 0.37, 6), skin));
       knee.add(mesh(prism(0.044, 0.042, 0.1, 6, { y0: -0.26 }), white));
     } else if (look.bottom === 'wide') {
-      leg.add(mesh(prism([0.084, 0.088], [0.086, 0.09], 0.385, 6, { y0: 0.02 }), bm));
+      leg.add(mesh(prism([0.084, 0.088], [0.088, 0.092], 0.415, 6, { y0: 0.02 }), bm));
       knee.add(mesh(prism([0.086, 0.09], [0.112, 0.118], 0.405, 6), bm));
     } else {
-      leg.add(mesh(prism([0.084, 0.088], [0.062, 0.064], 0.385, 6, { y0: 0.02 }), bm));
+      leg.add(mesh(prism([0.084, 0.088], [0.064, 0.066], 0.415, 6, { y0: 0.02 }), bm));
       knee.add(mesh(prism([0.062, 0.064], [0.054, 0.056], 0.375, 6), bm));
     }
     // Shoe: a faceted wedge with its own sole

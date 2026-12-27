@@ -79,9 +79,15 @@ function renderOverview() {
     el('header', 'ov-head', `
       <p class="eyebrow">Tong · 서울 · art direction</p>
       <h1>Five ways Tong could look</h1>
-      <p class="lede">Each direction is a complete, coherent world, built live in the same engine as the game: Ha-eun in 3D, the street tent at night, the Onsae practice room, and a working character creator. Open one to turn her around and try the creator. Nothing here reuses the current game's look.</p>
+      <p class="lede">Two passes. The second pass starts from Ha-eun's existing sculpted model and changes only how she is rendered. The first pass below it built everything from code shapes: complete (Ha-eun, street tent, practice room, creator) but judged not good enough, and kept here for comparison.</p>
     `),
   );
+  wrap.append(el('a', 'ov-real', `
+    <img src="./img/real.jpg" alt="Ha-eun's sculpted reference model in six looks" onerror="this.remove()" />
+    <div><p class="eyebrow">Second pass · start here</p><h2>Ha-eun's own sculpt, six looks side by side</h2>
+    <p>As sculpted, cel anime, gouache, manga ink, lo-fi pixel, soft figure. Same model and pose in every column, so only the art direction changes. Needs the reference model on this machine (it is not in git).</p><span class="ov-open">Open live →</span></div>`));
+  wrap.lastChild.href = './real.html';
+  wrap.append(el('p', 'eyebrow ov-first', 'First pass · built from code shapes · not good enough'));
   const grid = el('div', 'ov-grid');
   STYLE_IDS.forEach((id, i) => {
     const s = styles.get(id);

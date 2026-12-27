@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tong · Ha-eun reference model, five treatments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    html, body { height: 100%; margin: 0; background: #121214; color: #ecebe6; font: 14px/1.4 'IBM Plex Sans KR', system-ui, sans-serif; }
+    #bar { position: fixed; inset: 0 0 auto 0; height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #121214; border-bottom: 1px solid #2c2c33; z-index: 2; white-space: nowrap; overflow-x: auto; }
+    #bar a { color: #9d9c96; text-decoration: none; }
+    #bar b { font-weight: 600; }
+    #bar button { font: inherit; color: #9d9c96; background: none; border: 1px solid #2c2c33; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    #bar button.on { background: #ecebe6; color: #17171b; border-color: #ecebe6; }
+    #bar .sp { margin-left: auto; color: #9d9c96; font-size: 12px; }
+    #c { position: fixed; inset: 46px 0 0 0; width: 100%; height: calc(100% - 46px); display: block; touch-action: none; cursor: grab; }
+    #labels { position: fixed; inset: auto 0 0 0; display: flex; pointer-events: none; z-index: 1; }
+    #labels div { flex: 1; padding: 10px 8px 12px; text-align: center; background: linear-gradient(transparent, rgba(12,12,14,0.78)); }
+    #labels b { display: block; font-weight: 600; font-size: 14px; }
+    #labels span { font-size: 12px; color: #c9c8c2; }
+    #msg { position: fixed; inset: 46px 0 0 0; display: grid; place-items: center; color: #9d9c96; padding: 24px; text-align: center; }
+    body.shot #bar { display: none; } body.shot #c { inset: 0; height: 100%; } body.shot #msg { inset: 0; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="bar">
+    <a href="./index.html#/">← Lab</a>
+    <b>Ha-eun reference model · same sculpt, six looks</b>
+    <button id="b-full" class="on">전신 Full</button>
+    <button id="b-face">얼굴 Face</button>
+    <span class="sp">Drag to turn · click a column to enlarge, click again to return</span>
+  </div>
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+  <div id="msg">Loading the reference model (87 MB)…</div>
+  <script type="module" src="./js/real.js"></script>
+</body>
+</html>

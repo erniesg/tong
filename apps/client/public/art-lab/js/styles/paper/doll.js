@@ -92,8 +92,8 @@ function buildEye(look, s, pal) {
   // Closed lid for the blink.
   const lid = new THREE.Group();
   const grow = (pts) => pts.map(([x, y]) => [x * 1.07, (y - cy) * 1.12 + cy]);
-  lid.add(cut(P(grow([...top, ...bot.slice().reverse()])), colorOf(look, 'skin', pal), { z: Z(7.0), t: TF, cast: false }));
-  lid.add(cut(sliver(bot.map(([x, y]) => [x, y + 0.002]), 0.0055), '#2a2024', { z: Z(7.05), t: TF, cast: false }));
+  lid.add(cut(P(grow([...top, ...bot.slice().reverse()])), colorOf(look, 'skin', pal), { z: Z(7.0) + 0.002, t: TF, cast: false }));
+  lid.add(cut(sliver(bot.map(([x, y]) => [x, y + 0.002]), 0.0055), '#2a2024', { z: Z(7.05) + 0.003, t: TF, cast: false }));
   lid.visible = false;
   g.add(lid);
   g.userData = { lid, h, tilt, w };
@@ -234,12 +234,13 @@ function buildHat(look, pal) {
     for (const x of [-0.07, 0.07]) g.add(cut(sliver(smoothLine([[x * 0.2, 0.258], [x, 0.2], [x * 1.25, 0.075]], 10), 0.003), dk, { z: Z(8.9) + 0.009, t: 0.002, cast: false }));
     g.add(cut(circle(0.014, 0, 0.262, 14), dk, { z: Z(8.9) + 0.009, t: 0.004 }));
     const b = new THREE.Shape();
-    b.moveTo(-0.19, 0.082);
-    b.quadraticCurveTo(0, 0.058, 0.19, 0.082);
-    b.quadraticCurveTo(0.2, 0.05, 0.14, 0.03);
-    b.quadraticCurveTo(0, -0.002, -0.14, 0.03);
-    b.quadraticCurveTo(-0.2, 0.05, -0.19, 0.082);
+    b.moveTo(-0.192, 0.092);
+    b.quadraticCurveTo(0, 0.07, 0.192, 0.092);
+    b.quadraticCurveTo(0.204, 0.068, 0.15, 0.054);
+    b.quadraticCurveTo(0, 0.028, -0.15, 0.054);
+    b.quadraticCurveTo(-0.204, 0.068, -0.192, 0.092);
     g.add(cut(b, dk, { z: Z(9.8) }));
+    g.add(cut(sliver(smoothLine([[-0.15, 0.064], [0, 0.049], [0.15, 0.064]], 12), 0.0025), shade(col, 0.6), { z: Z(9.8) + 0.009, t: 0.002, cast: false }));
   } else {
     const s = new THREE.Shape();
     s.moveTo(-0.205, 0.07);
@@ -275,14 +276,14 @@ function buildGlasses(look, k) {
       rim.holes.push(hole);
       lens = rrect(0.097, 0.063, 0.014, s * ex, ey);
     }
-    g.add(cut(rim, frame, { z, t: 0.006 }));
+    g.add(cut(rim, frame, { z, t: 0.006, cast: false }));
     g.add(cut(lens, '#cfe8f5', { z: z + 0.001, t: 0.002, opacity: 0.2 }));
     g.add(cut(sliver([[s * ex - 0.022, ey + 0.004], [s * ex - 0.004, ey + 0.026]], 0.006), '#ffffff', { z: z + 0.004, t: 0.001, opacity: 0.5 }));
     // temple arm, from the hinge back to the ear
-    g.add(cut(sliver([[s * (ex + half - 0.002), ey + 0.008], [s * 0.158, ey + 0.012]], 0.007), frame, { z: z - 0.004, t: 0.004 }));
+    g.add(cut(sliver([[s * (ex + half - 0.002), ey + 0.008], [s * 0.158, ey + 0.012]], 0.007), frame, { z: z - 0.004, t: 0.004, cast: false }));
   }
   const inner = look.glasses === 'round' ? 0.05 : 0.056;
-  g.add(cut(sliver(smoothLine([[-(ex - inner + 0.003), ey + 0.01], [0, ey + 0.02], [ex - inner + 0.003, ey + 0.01]], 8), 0.007), frame, { z, t: 0.006 }));
+  g.add(cut(sliver(smoothLine([[-(ex - inner + 0.003), ey + 0.01], [0, ey + 0.02], [ex - inner + 0.003, ey + 0.01]], 8), 0.007), frame, { z, t: 0.006, cast: false }));
   void k;
   return g;
 }
@@ -307,7 +308,7 @@ function buildHead(look, pal) {
     head.add(eye);
     eyes.push(eye);
     const by = -0.03 + E.h * k + 0.03;
-    const bt = E.tilt * 1.2 + (look.eyeShape === 'cat' ? 0.006 : 0);
+    const bt = E.tilt * 0.75 + (look.eyeShape === 'cat' ? 0.002 : 0);
     const brow = smoothLine([[s * 0.036, by - bt * 0.6], [s * 0.07, by + 0.007], [s * 0.106, by + bt * 0.4 - 0.002]], 10);
     head.add(cut(sliver(brow, (t) => lerp(0.0105, 0.003, t)), shade(hair, isDark(hair) ? 1 : 0.62), { z: Z(6.65), t: TF, cast: false }));
     if (look.blush) head.add(cut(circle(0.027, s * 0.1, -0.082, 24), '#f09a9a', { z: Z(6.62), t: 0.002, opacity: 0.5 }));

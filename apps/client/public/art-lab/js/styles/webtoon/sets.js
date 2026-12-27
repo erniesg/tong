@@ -108,7 +108,7 @@ export function buildStreet(st, look, PAL) {
   const TZ = -0.6;
   const TW = 3.4;
   const TD = 2.2;
-  const EAVE = 2.02;
+  const EAVE = 2.12;
   const orange = tm(0xf2742b);
   const steelCol = 0xbcc8da;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(0.05, EAVE, 0.05, 0x8d97ad, TX + (sx * TW) / 2, EAVE / 2, TZ + (sz * TD) / 2, { ink: 0.7 });
@@ -126,16 +126,24 @@ export function buildStreet(st, look, PAL) {
   add(K.mesh(roofGeo, orange, { hard: true }), TX, 0, TZ);
   // Valance with the name
   const valZ = TZ + TD / 2 + 0.22;
-  B(TW + 0.44, 0.42, 0.03, 0xff5a3a, TX, EAVE - 0.26, valZ);
-  sign('포 장 마 차', { h: 0.3, x: TX, y: EAVE - 0.25, z: valZ + 0.02, color: '#fff3d6' });
+  B(TW + 0.44, 0.36, 0.03, 0xff5a3a, TX, EAVE - 0.22, valZ);
+  sign('포 장 마 차', { h: 0.28, x: TX, y: EAVE - 0.22, z: valZ + 0.02, color: '#fff3d6' });
   // Back and right tarp walls, with a clear panel
   B(TW, EAVE - 0.06, 0.03, 0xf58a45, TX, (EAVE - 0.06) / 2, TZ - TD / 2);
   B(0.03, EAVE - 0.06, TD, 0xf58a45, TX + TW / 2, (EAVE - 0.06) / 2, TZ);
-  card(1.3, 0.75, K.flat(0xbfe6ff, { opacity: 0.32, depthWrite: false }), TX + 0.85, 1.4, TZ - TD / 2 + 0.02);
-  card(0.5, 0.05, K.flat(0xffffff, { opacity: 0.7, depthWrite: false }), TX + 0.6, 1.55, TZ - TD / 2 + 0.03).rotation.z = 0.7;
-  // Menu board
-  B(0.72, 0.9, 0.03, 0x2f5a47, TX - 0.75, 1.35, TZ - TD / 2 + 0.04, { ink: 0.8 });
-  sign('떡볶이  3,000\n오뎅  1,000\n순대  4,000\n소주  5,000', { h: 0.76, x: TX - 0.75, y: 1.35, z: TZ - TD / 2 + 0.06, color: '#fff6e2', font: '400 60px "Do Hyeon"', lineHeight: 1.35, lit: true });
+  card(2.3, 0.72, K.flat(0xbfe6ff, { opacity: 0.3, depthWrite: false }), TX + 0.1, 1.38, TZ - TD / 2 + 0.02);
+  card(0.5, 0.05, K.flat(0xffffff, { opacity: 0.7, depthWrite: false }), TX - 0.6, 1.5, TZ - TD / 2 + 0.03).rotation.z = 0.7;
+  // Menu on a standing board out on the pavement
+  const board = new THREE.Group();
+  board.add(K.mesh(box(0.62, 0.92, 0.035, 0, 0.5, 0), tm(0x2f5a47), { hard: true }));
+  const menuTex = textTex('떡볶이  3,000\n오뎅  1,000\n순대  4,000\n소주  5,000', { font: '400 60px "Do Hyeon"', color: '#fff6e2', pad: 18, lineHeight: 1.35 });
+  const menu = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52 / menuTex.userData.aspect), K.flat(0xffffff, { map: menuTex }));
+  menu.position.set(0, 0.52, 0.02);
+  board.add(menu);
+  board.rotation.x = -0.16;
+  const boardPivot = new THREE.Group();
+  boardPivot.add(board);
+  add(boardPivot, TX + 1.35, 0, TZ + TD / 2 + 0.8, -0.45);
 
   // Counter
   const CZ = TZ - 0.15;
@@ -145,7 +153,7 @@ export function buildStreet(st, look, PAL) {
   B(CW + 0.08, 0.04, 0.68, 0xdfe7f2, TX + 0.1, CH - 0.02, CZ);
   B(CW, 0.16, 0.01, 0xe2492e, TX + 0.1, 0.5, CZ + 0.295, { ink: 0 });
   // Tteokbokki tray
-  const trayX = TX - 0.3;
+  const trayX = TX - 0.25;
   B(0.56, 0.06, 0.38, 0x8a93a8, trayX, CH + 0.03, CZ + 0.02, { ink: 0.8 });
   B(0.5, 0.03, 0.32, 0xe0391f, trayX, CH + 0.062, CZ + 0.02, { ink: 0 });
   const r = rng(12);
@@ -157,7 +165,7 @@ export function buildStreet(st, look, PAL) {
   }
   for (let i = 0; i < 7; i++) add(K.mesh(ellipsoid(0.014, 0.004, 0.008), tm(0x79c35b), { ink: 0 }), trayX - 0.2 + r() * 0.4, CH + 0.106, CZ - 0.1 + r() * 0.24, r() * 3);
   // Odeng pot and skewers
-  const potX = TX + 0.42;
+  const potX = TX + 1.0;
   B(0.6, 0.16, 0.4, 0x97a1b6, potX, CH + 0.08, CZ + 0.02, { ink: 0.8 });
   B(0.54, 0.01, 0.34, 0xe9a94a, potX, CH + 0.162, CZ + 0.02, { ink: 0 });
   const cake = tm(0xf1cc8f, { edge: -0.1 });
@@ -170,12 +178,12 @@ export function buildStreet(st, look, PAL) {
   }
   // Bottles and cups
   const glass = tm(0x3fae68, { edge: -0.1, rim: 1 });
-  for (const [bx, bz] of [[0.98, -0.08], [1.1, 0.06]]) {
+  for (const [bx, bz] of [[0.42, 0.1], [0.55, 0.18]]) {
     add(K.mesh(bottleGeo(), glass, { ink: 0.8 }), TX + bx, CH, CZ + bz);
     add(K.mesh(lathe([[0.0325, 0.05], [0.033, 0.06], [0.033, 0.12], [0.0325, 0.13]], 1, 16), tm(0xfaf6ee, { edge: -1 }), { ink: 0 }), TX + bx, CH, CZ + bz);
   }
-  for (const [cx, cz] of [[-0.85, 0.16], [0.95, 0.2]]) add(K.mesh(lathe([[0, 0], [0.02, 0], [0.027, 0.06], [0, 0.058]], 1, 14), tm(0xe9f4ff, { edge: -0.4 }), { ink: 0.7 }), TX + cx, CH, CZ + cz);
-  for (let i = 0; i < 5; i++) add(K.mesh(lathe([[0, 0], [0.032, 0], [0.042, 0.075], [0, 0.07]], 1, 14), tm(0xfaf6ee, { edge: -0.2 }), { ink: 0.7 }), TX + 1.32, CH + i * 0.022, CZ - 0.1);
+  for (const [cx, cz] of [[-0.72, 0.16], [0.3, 0.22]]) add(K.mesh(lathe([[0, 0], [0.02, 0], [0.027, 0.06], [0, 0.058]], 1, 14), tm(0xe9f4ff, { edge: -0.4 }), { ink: 0.7 }), TX + cx, CH, CZ + cz);
+  for (let i = 0; i < 5; i++) add(K.mesh(lathe([[0, 0], [0.032, 0], [0.042, 0.075], [0, 0.07]], 1, 14), tm(0xfaf6ee, { edge: -0.2 }), { ink: 0.7 }), TX - 1.05, CH + i * 0.022, CZ - 0.1);
 
   // Steam: drawn wisps that drift up and fade
   const wispTex = canvasTex(128, 256, (g, w, h) => {
@@ -191,14 +199,14 @@ export function buildStreet(st, look, PAL) {
   });
   const wisps = [];
   for (const [wx, wy] of [[trayX, CH + 0.12], [potX - 0.05, CH + 0.3], [potX + 0.12, CH + 0.3]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.52), K.flat(0xffffff, { map: wispTex, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.36), K.flat(0xffffff, { map: wispTex, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
     add(m, wx, wy, CZ + 0.04);
     wisps.push({ m, y: wy, off: wisps.length * 0.37 });
   }
 
   // Stools
   const SZ = CZ + 0.72;
-  const stoolsAt = [[TX - 1.15, 0xe2492e], [TX - 0.2, 0x3f74e0], [TX + 0.75, 0xe2492e]];
+  const stoolsAt = [[TX - 0.85, 0xe2492e], [TX + 0.0, 0x3f74e0], [TX + 0.85, 0xe2492e]];
   for (const [sx, c] of stoolsAt) add(K.mesh(stoolGeo(), tm(c), {}), sx, 0, SZ);
 
   // Ha-eun, seated side-on to the counter, glancing over her shoulder at you
@@ -212,19 +220,19 @@ export function buildStreet(st, look, PAL) {
   haeun.torso.rotation.set(0.05, 0.22, 0);
   haeun.head.rotation.set(0.03, 0.62, 0.07);
   haeun.shadow.visible = false;
-  add(haeun.group, TX - 1.15, 0.085, SZ, -1.18);
+  add(haeun.group, TX - 0.85, 0.085, SZ, -1.18);
   // Vendor behind the counter
-  const vendor = buildCharacter(K, { skin: 2, hair: 'buns', bangs: 'curtain', hairColor: 1, eyeShape: 'droopy', eyeSize: 0.9, eyelid: 'mono', eyeColor: 2, liner: false, mouth: 'smile', blush: true, top: 'cardigan', topColor: 2, bottom: 'wide', bottomColor: 1, shoes: 'sneakers', shoeColor: 0, glasses: 'round', hat: 'none', earring: 'none', necklace: false }, PAL);
+  const vendor = buildCharacter(K, { skin: 2, hair: 'buns', bangs: 'curtain', hairColor: 1, eyeShape: 'droopy', eyeSize: 0.9, eyelid: 'mono', eyeColor: 2, liner: false, mouth: 'smile', blush: true, top: 'cardigan', topColor: 4, bottom: 'wide', bottomColor: 1, shoes: 'sneakers', shoeColor: 0, glasses: 'round', hat: 'none', earring: 'none', necklace: false }, PAL);
   vendor.arms[0].sh.rotation.set(-0.7, 0, -0.2);
   vendor.arms[0].el.rotation.set(-0.9, 0, 0.2);
   vendor.shadow.visible = false;
-  add(vendor.group, TX + 0.95, 0, CZ - 0.55, -0.35);
+  add(vendor.group, TX + 0.3, 0, CZ - 0.55, -0.3);
 
   // Bulbs along the eave
   const pts = [];
   for (let i = 0; i <= 10; i++) {
     const k = i / 10;
-    pts.push([TX - TW / 2 - 0.2 + k * (TW + 0.4), EAVE - 0.5 - Math.sin(k * Math.PI) * 0.1, valZ + 0.07]);
+    pts.push([TX - TW / 2 - 0.2 + k * (TW + 0.4), EAVE - 0.42 - Math.sin(k * Math.PI) * 0.07, valZ + 0.07]);
   }
   add(new THREE.Mesh(tube(pts, 0.006, 40), K.flat(0x170f2b)));
   for (let i = 1; i < 10; i += 2) {
@@ -288,8 +296,8 @@ export function buildStreet(st, look, PAL) {
       vendor.tick(t + 1.7);
       for (const w of wisps) {
         const k = (t * 0.28 + w.off) % 1;
-        w.m.position.y = w.y + k * 0.42;
-        w.m.material.opacity = 0.75 * Math.sin(k * Math.PI);
+        w.m.position.y = w.y + k * 0.3;
+        w.m.material.opacity = 0.55 * Math.sin(k * Math.PI);
         w.m.scale.x = 0.85 + 0.3 * Math.sin(t * 1.3 + w.off * 9);
         w.m.rotation.y = Math.atan2(st.camera.position.x - w.m.position.x, st.camera.position.z - w.m.position.z);
       }
@@ -338,9 +346,9 @@ export function buildStudio(st, look, PAL) {
 
   // Back wall: mirror, barre, logo
   add(new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, HH), plain(wallCol)), 0, HH / 2, Z0);
-  const MW = 6.2;
+  const MW = 4.6;
   const MH = 2.25;
-  const MX = -0.7;
+  const MX = -1.5;
   const MY = 1.3;
   const mirror = new Reflector(new THREE.PlaneGeometry(MW, MH), { textureWidth: 1536, textureHeight: 768, color: 0xd4deee, clipBias: 0.003 });
   add(mirror, MX, MY, Z0 + 0.03);
@@ -352,10 +360,10 @@ export function buildStudio(st, look, PAL) {
   for (const k of [-1, -0.33, 0.33, 1]) B(0.03, 0.03, 0.27, 0x8d97ad, MX + k * (MW / 2 - 0.4), 0.98, Z0 + 0.17, { ink: 0.6 });
   sign('ONSAE  온새', { h: 0.34, x: MX, y: MY + MH / 2 + 0.33, z: Z0 + 0.02, color: '#221a2e', lit: true });
   // Poster and clock right of the mirror
-  sign('월말평가\nD-12', { h: 0.92, x: 3.2, y: 1.55, z: Z0 + 0.03, color: '#fff6e2', bg: '#e2492e', pad: 34, lineHeight: 1.2, lit: true });
-  add(K.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 32).rotateX(Math.PI / 2), tm(0xffffff, { edge: -1 }), {}), 3.2, 2.5, Z0 + 0.03);
-  B(0.014, 0.13, 0.01, 0x221a2e, 3.2, 2.56, Z0 + 0.05, { ink: 0 });
-  B(0.1, 0.014, 0.01, 0xe2492e, 3.245, 2.5, Z0 + 0.05, { ink: 0 });
+  sign('월말평가\nD-12', { h: 0.8, x: 1.75, y: 1.3, z: Z0 + 0.03, color: '#fff6e2', bg: '#e2492e', pad: 34, lineHeight: 1.2, lit: true });
+  add(K.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 32).rotateX(Math.PI / 2), tm(0xffffff, { edge: -1 }), {}), 1.75, 2.25, Z0 + 0.03);
+  B(0.014, 0.13, 0.01, 0x221a2e, 1.75, 2.31, Z0 + 0.05, { ink: 0 });
+  B(0.1, 0.014, 0.01, 0xe2492e, 1.795, 2.25, Z0 + 0.05, { ink: 0 });
 
   // Left wall with three tall windows; the sun comes through them
   const wins = [[-1.5, 1.5], [0.6, 1.5], [2.7, 1.5]];
@@ -423,7 +431,7 @@ export function buildStudio(st, look, PAL) {
   // Right and front walls (they show in the mirror)
   add(new THREE.Mesh(new THREE.PlaneGeometry(Z1 - Z0, HH).rotateY(-Math.PI / 2), plain(wallCol)), X1, HH / 2, (Z0 + Z1) / 2);
   add(new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, HH).rotateY(Math.PI), plain(0xf1e8da)), 0, HH / 2, Z1);
-  add(new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, 0.5).rotateY(Math.PI), K.flat(0x39c6c9)), 0, 1.2, Z1 - 0.01);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, 0.5).rotateY(Math.PI), K.flat(0xa9dcd6)), 0, 1.2, Z1 - 0.01);
   add(new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.1).rotateY(Math.PI), K.flat(0xd9c9b2)), 2.6, 1.05, Z1 - 0.02);
 
   // Speakers
@@ -462,11 +470,14 @@ export function buildStudio(st, look, PAL) {
   haeun.shadow.rotation.z = Math.atan2(-d.z, d.x);
   haeun.shadow.position.set(0.36, 0.006, -0.17);
   haeun.shadow.material.opacity = 0.22;
-  add(haeun.group, -1.75, 0, -0.55, 0.2);
+  add(haeun.group, -1.4, 0, 0.7, 0.35);
 
   return {
     tick(t) {
       haeun.tick(t);
+    },
+    dispose() {
+      mirror.dispose();
     },
   };
 }

@@ -180,6 +180,13 @@ export function buildStreet(st, look) {
   const steelM = mat({ color: 0x7f8aa0 });
   const trayX = CX - 1.0;
   add(M(box(0.8, 0.08, 0.56), [steelM, steelM, mat({ map: trayTex, emissive: 0x551208 }), steelM, steelM, steelM]), trayX, TOP + 0.04, CZ);
+  // rice cakes heaped above the rim so the tray reads from eye level
+  const tr = lcg(21);
+  for (let i = 0; i < 14; i++) {
+    const cake = M(box(0.11, 0.045, 0.045), mat({ color: i % 3 ? 0xe2442a : 0xffe6c8, emissive: 0x3a0c04 }));
+    cake.rotation.y = tr() * 3;
+    add(cake, trayX - 0.3 + tr() * 0.6, TOP + 0.095 + tr() * 0.03, CZ - 0.2 + tr() * 0.4);
+  }
   const potX = CX - 0.05;
   const brothTex = pix(16, 12, (g) => {
     px(g, 0, 0, '#c98a2e', 16, 12);
@@ -298,7 +305,7 @@ export function buildStreet(st, look) {
   vm.add(M(new THREE.PlaneGeometry(0.75, 1.2), unlit({ map: vmTex }), 0, 1.05, 0.39));
   vm.add(M(box(0.83, 1.28, 0.04), mat({ color: 0x2a2f52 }), 0, 1.05, 0.36));
   vm.add(glow(gt, 0xbfe2ff, 2.2, 0.35));
-  vm.children[2].position.set(0, 1.0, 0.6);
+  vm.children[3].position.set(0, 1.0, 0.6);
   add(vm, 2.85, 0, -2.9, -0.35);
   const vmL = new THREE.PointLight(0xbfe2ff, 5, 5, 1.6);
   vmL.position.set(2.5, 1.2, -2.0);

@@ -58,7 +58,7 @@ function placeView(kind, { canvas, look, width, height }) {
   const street = kind === 'street';
   const st = makeStage(canvas, width, height, street
     ? { camera: [-5.0, 1.65, 5.9], fov: 42, exposure: 1.0, bloom: 0.34, bloomThreshold: 0.9, orbit: { target: new THREE.Vector3(0.4, 2.0, -1.0), minDist: 3, maxDist: 12, minPolar: 1.05, maxPolar: 1.68, minAzimuth: -1.3, maxAzimuth: 0.4 } }
-    : { camera: [0.55, 1.45, 3.1], fov: 48, exposure: 1.0, bloom: 0.25, bloomThreshold: 1.0, orbit: { target: new THREE.Vector3(-0.9, 1.2, -1.4), minDist: 2.2, maxDist: 6.0, minPolar: 1.05, maxPolar: 1.62, minAzimuth: -0.15, maxAzimuth: 1.0 } });
+    : { camera: [2.9, 1.5, 1.0], fov: 48, exposure: 1.0, bloom: 0.25, bloomThreshold: 1.0, orbit: { target: new THREE.Vector3(-0.9, 1.2, -1.4), minDist: 2.2, maxDist: 4.6, minPolar: 1.05, maxPolar: 1.62, minAzimuth: 0.2, maxAzimuth: 1.15 } });
   const set = street ? buildStreet(st.scene, look) : buildStudio(st.scene, look);
   return {
     frame(dt, t) {
